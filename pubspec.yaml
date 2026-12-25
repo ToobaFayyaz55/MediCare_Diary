@@ -1,5 +1,5 @@
 name: medicare_diary
-description: "A new Flutter project."
+description: "Medicine schedules, reminders and a taken-dose diary for the whole family."
 # The following line prevents the package from being accidentally published to
 # pub.dev using `flutter pub publish`. This is preferred for private packages.
 publish_to: 'none' # Remove this line if you wish to publish to pub.dev
@@ -37,9 +37,9 @@ dependencies:
   intl: ^0.20.2 
   sqflite: ^2.3.0
   path: ^1.9.0
-  #flutter_local_notifications: ^19.4.0 
-  timezone: ^0.10.1   # Required for scheduling by time
-  audioplayers: ^6.1.0
+  flutter_local_notifications: ^19.4.0
+  timezone: ^0.10.1
+  sqflite_common_ffi_web: ^1.0.1+1
 
 
 dev_dependencies:
@@ -52,6 +52,7 @@ dev_dependencies:
   # package. See that file for information about deactivating specific lint
   # rules and activating additional ones.
   flutter_lints: ^5.0.0
+  sqflite_common_ffi: ^2.3.6
 
 # For information on the generic Dart part of this file, see the
 # following page: https://dart.dev/tools/pub/pubspec

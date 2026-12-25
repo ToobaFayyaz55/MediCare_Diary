@@ -1,11 +1,11 @@
 {
-    "name": "medicare_diary",
-    "short_name": "medicare_diary",
+    "name": "MediCare Diary",
+    "short_name": "MediCare Diary",
     "start_url": ".",
     "display": "standalone",
-    "background_color": "#0175C2",
-    "theme_color": "#0175C2",
-    "description": "A new Flutter project.",
+    "background_color": "#80CBC4",
+    "theme_color": "#80CBC4",
+    "description": "Medicine schedules, reminders and a taken-dose diary.",
     "orientation": "portrait-primary",
     "prefer_related_applications": false,
     "icons": [

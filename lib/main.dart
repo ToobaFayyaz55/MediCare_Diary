@@ -1,118 +1,85 @@
 import 'package:flutter/material.dart';
-import 'package:medicare_diary/view/medicineRemindersPage.dart';
-import 'package:medicare_diary/view/addMedicinePage.dart';
 import 'package:medicare_diary/controller/database_helper.dart';
-// import 'package:medicare_diary/controller/notification_service.dart'; // for later
+import 'package:medicare_diary/controller/database_platform.dart'
+    if (dart.library.js_interop) 'package:medicare_diary/controller/database_platform_web.dart';
+import 'package:medicare_diary/controller/medicine_store.dart';
+import 'package:medicare_diary/controller/notification_service.dart';
+import 'package:medicare_diary/view/people_page.dart';
 
-void main() async {
+Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
-
-  // 🔔 Initialize notifications if you add service later
-  // await NotificationService().init();
-
-  runApp(const MyApp());
+  setUpDatabasePlatform();
+  final scheduler = createReminderScheduler();
+  await scheduler.init();
+  final store = MedicineStore(database: DatabaseHelper(), scheduler: scheduler);
+  await store.load();
+  runApp(MediCareApp(store: store));
 }
 
-class MyApp extends StatelessWidget {
-  const MyApp({super.key});
+class MediCareApp extends StatefulWidget {
+  const MediCareApp({super.key, required this.store});
+
+  final MedicineStore store;
+
+  @override
+  State<MediCareApp> createState() => _MediCareAppState();
+}
+
+class _MediCareAppState extends State<MediCareApp> {
+  late final AppLifecycleListener _lifecycle;
+
+  @override
+  void initState() {
+    super.initState();
+    // Coming back to the app may mean a new day, and renews the reminders.
+    _lifecycle = AppLifecycleListener(onResume: widget.store.load);
+  }
+
+  @override
+  void dispose() {
+    _lifecycle.dispose();
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) {
+    const cream = Color(0xFFFFF8E1);
+    const teal = Color(0xFF80CBC4);
+    const deepTeal = Color(0xFF00695C);
     return MaterialApp(
-      title: 'Medicare Diary',
+      title: 'MediCare Diary',
       debugShowCheckedModeBanner: false,
       theme: ThemeData(
-        scaffoldBackgroundColor: const Color(0xFFFFF8E1),
-        primaryColor: const Color(0xFF80CBC4),
-        appBarTheme: const AppBarTheme(
-          backgroundColor: Color(0xFF80CBC4),
-          foregroundColor: Colors.black,
+        colorScheme: ColorScheme.fromSeed(
+          seedColor: deepTeal,
+          primary: deepTeal,
+          surface: Colors.white,
         ),
-        elevatedButtonTheme: ElevatedButtonThemeData(
-          style: ElevatedButton.styleFrom(
-            backgroundColor: const Color(0xFF80CBC4),
-            foregroundColor: Colors.white,
-            textStyle: const TextStyle(fontSize: 16),
-            padding: const EdgeInsets.symmetric(horizontal: 32, vertical: 12),
-            shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.all(Radius.circular(12)),
-            ),
+        scaffoldBackgroundColor: cream,
+        appBarTheme: const AppBarTheme(
+          backgroundColor: teal,
+          foregroundColor: Colors.black,
+          centerTitle: true,
+        ),
+        floatingActionButtonTheme: const FloatingActionButtonThemeData(
+          backgroundColor: deepTeal,
+          foregroundColor: Colors.white,
+        ),
+        cardTheme: CardThemeData(
+          color: Colors.white,
+          elevation: 1,
+          margin: const EdgeInsets.symmetric(vertical: 5),
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(12),
           ),
         ),
-        inputDecorationTheme: const InputDecorationTheme(
+        inputDecorationTheme: InputDecorationTheme(
           filled: true,
           fillColor: Colors.white,
-          border: OutlineInputBorder(),
+          border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
         ),
       ),
-      home: const HomePage(), // 👇 Start at home
-    );
-  }
-}
-
-/// ✅ HomePage – lets user enter person’s name
-class HomePage extends StatefulWidget {
-  const HomePage({super.key});
-
-  @override
-  State<HomePage> createState() => _HomePageState();
-}
-
-class _HomePageState extends State<HomePage> {
-  final TextEditingController _personController = TextEditingController();
-
-  @override
-  Widget build(BuildContext context) {
-    return Scaffold(
-      appBar: AppBar(title: const Text("MediCare Diary")),
-      body: Center(
-        child: Padding(
-          padding: const EdgeInsets.all(24.0),
-          child: Column(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              const Text(
-                "Enter Person's Name",
-                style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold),
-              ),
-              const SizedBox(height: 16),
-              TextField(
-                controller: _personController,
-                decoration: InputDecoration(
-                  hintText: "e.g. Ali, Mom, Dad",
-                  border: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(12),
-                  ),
-                  filled: true,
-                  fillColor: Colors.white,
-                ),
-              ),
-              const SizedBox(height: 24),
-              ElevatedButton(
-                onPressed: () {
-                  if (_personController.text.trim().isNotEmpty) {
-                    Navigator.push(
-                      context,
-                      MaterialPageRoute(
-                        builder: (context) => MedicineRemindersPage(
-                          personName: _personController.text.trim(),
-                        ),
-                      ),
-                    );
-                  } else {
-                    ScaffoldMessenger.of(context).showSnackBar(
-                      const SnackBar(
-                        content: Text("Please enter a person's name"),
-                      ),
-                    );
-                  }
-                },
-                child: const Text("Continue"),
-              ),
-            ],
-          ),
-        ),
-      ),
+      home: PeoplePage(store: widget.store),
     );
   }
 }
